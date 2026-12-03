@@ -111,4 +111,7 @@
     <string name="playlists_count">%d playlists</string>
     <string name="artists_count">%d artists</string>
     <string name="recently_played">Recently Played</string>
+    <string name="logout">Logout</string>
+    <string name="email">Email</string>
+    <string name="member_since">Member since</string>
 </resources>
