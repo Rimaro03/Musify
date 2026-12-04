@@ -14,6 +14,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.Musify">
         <activity
@@ -38,6 +39,15 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
+        <!-- Persists the per-app language chosen in Profile on API < 33 -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
         <service
             android:name=".player.service.MusicService"
             android:foregroundServiceType="mediaPlayback"

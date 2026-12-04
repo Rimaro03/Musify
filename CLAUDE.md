@@ -35,8 +35,9 @@ The only function, `createUserDocument`, creates `users/{uid}` in Firestore when
 
 ### Data sources (three separate backends)
 - **Deezer REST API** (`data/remote/deezer`, Retrofit + kotlinx.serialization) provides all catalog metadata: search, tracks, albums, artists, genres, charts. Track IDs everywhere (`Track.id: Long`) are Deezer IDs.
-- **Firestore** (`data/remote/firestore`) stores per-user data under `users/{uid}/...`: playlists, liked tracks, followed artists, followed albums. The repos read `Firebase.auth.currentUser` directly and throw if no user is signed in. Playlists store lists of Deezer track IDs, and `TrackMetadataRepository` turns those IDs back into `Track`s.
+- **Firestore** (`data/remote/firestore`) stores per-user data under `users/{uid}/...`: playlists, liked tracks, followed artists, followed albums. The repos read `Firebase.auth.currentUser` directly and throw `NotSignedInException` (`data/remote/firestore/Exceptions.kt`) if no user is signed in. Playlists store lists of Deezer track IDs, and `TrackMetadataRepository` turns those IDs back into `Track`s.
 - **Room** (`data/local/db`, `AppDatabase`) is a local cache for track metadata, resolved audio URLs (`TrackAudioUrl`) and recent plays. It uses `fallbackToDestructiveMigration`, so a schema change requires bumping `version` in `AppDatabase`, and existing data is wiped on upgrade.
+- **DataStore Preferences** (`data/local/preferences/SearchHistoryManager`) stores search history.
 
 ### Audio URL resolution (the core non-obvious flow)
 Deezer gives only metadata and previews. Full-length audio is resolved at runtime from YouTube with NewPipe Extractor:
@@ -54,7 +55,7 @@ Deezer gives only metadata and previews. Full-length audio is resolved at runtim
 - `util/MediaItemMapper` converts `Track` ⇄ `MediaItem`, and `mediaId` is the Deezer track ID as a string.
 
 ### DI and scopes
-Hilt modules: `di/AppModule` (provides the `@AppScope` app-wide `CoroutineScope`, `SupervisorJob + Dispatchers.Default`), `di/NetworkModule`, `DeezerApiModule`, `FirestoreModule`, `DatabaseModule`, `ExtractorModule`. Long-lived singletons (`QueueManager`, `PlayerController`, Firestore repos) launch work in `@AppScope`, not in `viewModelScope`.
+Only `AppModule` (provides the `@AppScope` app-wide `CoroutineScope`, `SupervisorJob + Dispatchers.Default`) and `NetworkModule` live in `di/`. The other Hilt modules sit next to the code they provide: `DeezerApiModule` (`data/remote/deezer`), `FirestoreModule` (`data/remote/firestore`), `DatabaseModule` (`data/local/db`) and `ExtractorModule` (`data/local/extractor`). Long-lived singletons (`QueueManager`, `PlayerController`, Firestore repos) launch work in `@AppScope`, not in `viewModelScope`.
 
 ### UI
 A single activity (`MainActivity`) hosts the Navigation Component graph (`res/navigation/nav_graph.xml`, Safe Args), the bottom nav, a global search bar (`SearchbarViewModel`) and the mini player. The app is forced into dark mode. Each feature under `ui/<feature>/` usually has a Fragment, a `@HiltViewModel`, a `*UiState` sealed/data class and RecyclerView adapters. The Library screen has tabs (playlists, liked tracks, artists, albums) implemented as child fragments. Shared bottom sheets (add to playlist, track options, playlist options) live in `ui/common/`. Auth flow: `auth_check` → `signin` / `signup` (Firebase Auth, including Google sign-in).

@@ -20,6 +20,12 @@
         android:id="@+id/action_global_playlistOptionsSheet"
         app:destination="@id/playlistOptSheet" />
 
+    <action
+        android:id="@+id/action_global_authCheckFragment"
+        app:destination="@id/authCheckFragment"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
+
     <!-- Fragments -->
     <fragment
         android:id="@+id/signinFragment"
@@ -101,7 +107,7 @@
     <fragment
         android:id="@+id/profileFragment"
         android:name="com.rimaro.musify.ui.profile.ProfileFragment"
-        android:label=""
+        android:label="@string/profile"
         tools:layout="@layout/fragment_profile" />
     <fragment
         android:id="@+id/authCheckFragment"
