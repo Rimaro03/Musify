@@ -4,7 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.rimaro.musify.data.local.db.entity.toTrack
+import android.util.Log
+import com.rimaro.musify.data.remote.firestore.FirestoreAlbumsRepo
+import com.rimaro.musify.data.remote.firestore.FirestoreArtistsRepo
 import com.rimaro.musify.data.remote.firestore.FirestoreLikedTracksRepo
+import com.rimaro.musify.data.remote.firestore.FirestorePlaylistRepo
 import com.rimaro.musify.data.repository.RecentPlayedRepository
 import com.rimaro.musify.data.repository.TrackMetadataRepository
 import com.rimaro.musify.data.repository.audio_url.AudioUrlRepository
@@ -17,6 +21,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -32,7 +37,10 @@ class LibraryViewModel @Inject constructor(
     private val firestoreLikedTracksRepo: FirestoreLikedTracksRepo,
     private val audioUrlRepository: AudioUrlRepository,
     private val queueManager: QueueManager,
-    private val recentPlayedRepository: RecentPlayedRepository
+    private val recentPlayedRepository: RecentPlayedRepository,
+    firestorePlaylistRepo: FirestorePlaylistRepo,
+    firestoreAlbumsRepo: FirestoreAlbumsRepo,
+    firestoreArtistsRepo: FirestoreArtistsRepo
 ) : AndroidViewModel(application) {
     val recentPlayedTracks = recentPlayedRepository.recentPlayed
 
@@ -73,6 +81,33 @@ class LibraryViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             LibraryUiState.Loading
         )
+
+    val counts: StateFlow<LibraryCounts> =
+        combine(
+            firestoreLikedTracksRepo.likedTracks,
+            firestorePlaylistRepo.observeUserPlaylists()
+                .catch { logCountError(it); emit(emptyList()) },
+            firestoreAlbumsRepo.observeAlbums()
+                .catch { logCountError(it); emit(emptyList()) },
+            firestoreArtistsRepo.observeArtists()
+                .catch { logCountError(it); emit(emptyList()) }
+        ) { liked, playlists, albums, artists ->
+            LibraryCounts(
+                likedTracks = liked.size,
+                playlists = playlists.size,
+                albums = albums.size,
+                artists = artists.size
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = LibraryCounts()
+        )
+
+    private fun logCountError(e: Throwable) {
+        Log.e("LibraryViewModel", e.message ?: "Failed to load library counts")
+    }
 
     fun playTrack(track: Track) {
         if(uiState.value is LibraryUiState.Success) {

@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.rimaro.musify.NavGraphDirections
+import com.rimaro.musify.R
 import com.rimaro.musify.databinding.FragmentLibraryBinding
 import com.rimaro.musify.domain.model.TrackUiModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -62,6 +63,24 @@ class LibraryFragment : Fragment() {
         recentPlayerdRv.adapter = recentPlayedAdapter
         recentPlayerdRv.layoutManager = LinearLayoutManager(requireContext())
         observeRecentPlayedTracks()
+        observeCounts()
+    }
+
+    private fun observeCounts() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.counts.collect { counts ->
+                    binding.libraryLikeTrackCount.text = resources.getQuantityString(
+                        R.plurals.library_songs_count, counts.likedTracks, counts.likedTracks)
+                    binding.libraryPlaylistsCount.text = resources.getQuantityString(
+                        R.plurals.library_playlists_count, counts.playlists, counts.playlists)
+                    binding.libraryAlbumsCount.text = resources.getQuantityString(
+                        R.plurals.library_albums_count, counts.albums, counts.albums)
+                    binding.libraryArtistsCount.text = resources.getQuantityString(
+                        R.plurals.library_artists_count, counts.artists, counts.artists)
+                }
+            }
+        }
     }
 
     private fun setupDestinations() {

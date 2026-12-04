@@ -68,7 +68,7 @@
                         android:id="@+id/library_like_track_count"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/_120_songs"
+                        tools:text="120 songs"
                         android:textColor="@color/gray_mid"/>
 
                 </LinearLayout>
@@ -101,10 +101,10 @@
                         android:layout_marginBottom="2dp"/>
 
                     <TextView
-                        android:id="@+id/library_downloads_count"
+                        android:id="@+id/library_playlists_count"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/_59_playlists"
+                        tools:text="59 playlists"
                         android:textColor="@color/gray_mid"/>
 
                 </LinearLayout>
@@ -139,9 +139,10 @@
                         android:layout_marginBottom="2dp"/>
 
                     <TextView
+                        android:id="@+id/library_albums_count"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/_25_albums"
+                        tools:text="25 albums"
                         android:textColor="@color/gray_mid"/>
 
                 </LinearLayout>
@@ -174,9 +175,10 @@
                         android:layout_marginBottom="2dp"/>
 
                     <TextView
+                        android:id="@+id/library_artists_count"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/_18_artists"
+                        tools:text="18 artists"
                         android:textColor="@color/gray_mid"/>
 
                 </LinearLayout>
