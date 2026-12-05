@@ -3,6 +3,7 @@ package com.rimaro.musify.data.repository
 import android.util.Log
 import com.rimaro.musify.data.local.db.dao.TrackMetadataDao
 import com.rimaro.musify.data.local.db.entity.toTrack
+import com.rimaro.musify.data.remote.deezer.dto.DeezerTrack
 import com.rimaro.musify.data.remote.deezer.dto.toTrackMetadata
 import com.rimaro.musify.domain.model.Track
 import javax.inject.Inject
@@ -36,5 +37,13 @@ class TrackMetadataRepository @Inject constructor (
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    /**
+     * Cache metadata for tracks that were already fetched from Deezer (e.g. an album's
+     * tracklist), so they can be recorded in recent plays without another request.
+     */
+    suspend fun cacheTracks(tracks: List<DeezerTrack>) {
+        trackMetadataDao.upsertAll(tracks.map { it.toTrackMetadata() })
     }
 }

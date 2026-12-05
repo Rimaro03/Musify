@@ -118,6 +118,18 @@
     <string name="tracks_in_your_playlists">Tracks in your playlists</string>
     <string name="logout_confirm_title">Log out?</string>
     <string name="logout_confirm_message">Playback will stop and you\'ll need to sign in again.</string>
+    <string name="album_cover">Album cover</string>
+    <string name="album_save_button">Save album to library</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="artist_picture">Artist picture</string>
+    <string name="follow">Follow</string>
+    <string name="following">Following</string>
+    <string name="popular">Popular</string>
+    <string name="discography">Discography</string>
+    <plurals name="artist_fans_count">
+        <item quantity="one">%s fan</item>
+        <item quantity="other">%s fans</item>
+    </plurals>
     <plurals name="library_songs_count">
         <item quantity="one">%d song</item>
         <item quantity="other">%d songs</item>

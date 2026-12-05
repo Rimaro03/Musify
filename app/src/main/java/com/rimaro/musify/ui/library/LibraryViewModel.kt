@@ -42,13 +42,11 @@ class LibraryViewModel @Inject constructor(
     firestoreAlbumsRepo: FirestoreAlbumsRepo,
     firestoreArtistsRepo: FirestoreArtistsRepo
 ) : AndroidViewModel(application) {
-    val recentPlayedTracks = recentPlayedRepository.recentPlayed
-
     val shuffleEnabled: StateFlow<Boolean> = playerController.shuffleEnabled
     private val currentTrack: Flow<Track?> = playerController.currentTrack
     private val currPlaylistId: MutableStateFlow<String?> = MutableStateFlow(null)
     val playingPlaylistId: StateFlow<String?> = playerController.playingPlaylistId
-    private val audioTrackUrls: StateFlow<Map<Long, ResolutionState>> = audioUrlRepository.resolutionState
+    private val audioTrackUrls: StateFlow<Map<Long, ResolutionState>> = audioUrlRepository.displayState
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
